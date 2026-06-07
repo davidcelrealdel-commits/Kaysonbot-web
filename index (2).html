@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaySon — Security. Moderation. AI. All in One.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080508;
+    --surface: #100a0e;
+    --card: #140b10;
+    --border: #ff000015;
+    --red: #e8001a;
+    --red2: #ff3347;
+    --red3: #ff6070;
+    --crimson: #9b0012;
+    --text: #f5eef0;
+    --muted: #7a6068;
+    --glow: rgba(232,0,26,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(232,0,26,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,0,26,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+  }
+
+  .blob {
+    position: fixed; border-radius: 50%;
+    filter: blur(160px); opacity: 0.1;
+    pointer-events: none; z-index: 0;
+    animation: drift 12s ease-in-out infinite;
+  }
+  .b1 { width: 700px; height: 700px; background: var(--red); top: -200px; left: -200px; }
+  .b2 { width: 500px; height: 500px; background: var(--crimson); bottom: -100px; right: -100px; animation-delay: 5s; }
+  .b3 { width: 300px; height: 300px; background: #ff2200; top: 50%; left: 50%; animation-delay: 8s; }
+
+  @keyframes drift {
+    0%,100% { transform: translate(0,0); }
+    33% { transform: translate(20px,-20px); }
+    66% { transform: translate(-15px,15px); }
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(24px);
+    background: rgba(8,5,8,0.75);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; letter-spacing: 3px;
+    color: var(--red2);
+    text-shadow: 0 0 30px rgba(232,0,26,0.5);
+  }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.85rem; letter-spacing: 1px;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--red2); }
+
+  .nav-cta {
+    background: var(--red); color: white; border: none;
+    padding: 10px 26px; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .nav-cta:hover { background: var(--red2); box-shadow: 0 0 24px rgba(232,0,26,0.5); }
+
+  .hero {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 140px 20px 80px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid rgba(232,0,26,0.3);
+    background: rgba(232,0,26,0.07);
+    padding: 6px 18px; border-radius: 2px;
+    font-size: 0.72rem; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--red3);
+    margin-bottom: 40px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .live-dot {
+    width: 7px; height: 7px; background: #00ff88;
+    border-radius: 50%; box-shadow: 0 0 8px #00ff88;
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 13vw, 12rem);
+    line-height: 0.9; letter-spacing: 4px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  h1 .name {
+    display: block;
+    background: linear-gradient(135deg, var(--red) 0%, var(--red2) 40%, var(--red3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 40px rgba(232,0,26,0.4));
+  }
+
+  h1 .sub {
+    display: block;
+    font-size: clamp(1.5rem, 4vw, 3.5rem);
+    color: var(--muted); letter-spacing: 8px;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem; color: var(--muted);
+    max-width: 540px; line-height: 1.8;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease 0.2s both;
+  }
+
+  .uptime-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,255,136,0.07);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 2px; padding: 6px 16px;
+    font-size: 0.78rem; color: #00cc6a;
+    letter-spacing: 1px; margin-bottom: 40px;
+    animation: fadeUp 0.5s ease 0.25s both;
+  }
+
+  .hero-btns {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.5s ease 0.3s both;
+  }
+
+  .btn-red {
+    background: var(--red); color: white; border: none;
+    padding: 16px 40px; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: all 0.3s;
+    text-decoration: none; display: inline-block;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+  .btn-red:hover { background: var(--red2); transform: translateY(-2px); box-shadow: 0 12px 36px rgba(232,0,26,0.4); }
+
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid rgba(232,0,26,0.3);
+    padding: 16px 40px; border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; font-weight: 500;
+    cursor: pointer; transition: all 0.3s;
+    text-decoration: none; display: inline-block;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+  .btn-outline:hover { border-color: var(--red2); color: var(--red2); transform: translateY(-2px); }
+
+  .statsbar {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(4,1fr);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-item {
+    padding: 40px 20px; text-align: center;
+    border-right: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-item:hover { background: rgba(232,0,26,0.04); }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem; letter-spacing: 2px;
+    color: var(--red2);
+    text-shadow: 0 0 20px rgba(232,0,26,0.3);
+    display: block;
+  }
+  .stat-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; }
+
+  .pillars {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: repeat(3,1fr);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pillar {
+    padding: 60px 48px;
+    border-right: 1px solid var(--border);
+    transition: background 0.3s; position: relative; overflow: hidden;
+  }
+  .pillar:last-child { border-right: none; }
+  .pillar:hover { background: rgba(232,0,26,0.03); }
+  .pillar::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--red), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .pillar:hover::before { opacity: 1; }
+
+  .pillar-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem; color: rgba(232,0,26,0.08);
+    line-height: 1; margin-bottom: 16px; display: block;
+  }
+  .pillar-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+  .pillar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem; letter-spacing: 2px;
+    color: var(--red3); margin-bottom: 12px;
+  }
+  .pillar-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.75; }
+
+  /* FEATURES */
+  .features {
+    position: relative; z-index: 1;
+    padding: 100px 56px; max-width: 1300px; margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem; letter-spacing: 4px;
+    color: var(--red); margin-bottom: 8px; text-transform: uppercase;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: 3px; line-height: 1; margin-bottom: 16px;
+  }
+
+  .section-sub {
+    color: var(--muted); font-size: 0.9rem;
+    margin-bottom: 60px; max-width: 600px;
+  }
+
+  /* Category tabs */
+  .cat-tabs {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px;
+  }
+
+  .cat-tab {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 20px; border-radius: 2px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; text-transform: uppercase;
+    letter-spacing: 1px; cursor: pointer; transition: all 0.2s;
+  }
+  .cat-tab:hover, .cat-tab.active {
+    background: rgba(232,0,26,0.1);
+    border-color: rgba(232,0,26,0.4);
+    color: var(--red3);
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .feat {
+    background: var(--bg); padding: 32px 28px;
+    transition: background 0.3s; position: relative;
+  }
+  .feat:hover { background: var(--surface); }
+
+  .feat-accent {
+    position: absolute; top: 0; left: 0;
+    width: 3px; height: 0; background: var(--red);
+    transition: height 0.3s ease;
+  }
+  .feat:hover .feat-accent { height: 100%; }
+
+  .feat-icon { font-size: 1.6rem; margin-bottom: 12px; display: block; }
+  .feat-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem; letter-spacing: 2px;
+    margin-bottom: 8px; color: var(--text);
+  }
+  .feat-desc { color: var(--muted); font-size: 0.83rem; line-height: 1.65; }
+  .feat-cmd {
+    display: inline-block; margin-top: 12px;
+    background: rgba(232,0,26,0.08);
+    border: 1px solid rgba(232,0,26,0.2);
+    color: var(--red3); font-size: 0.7rem;
+    padding: 3px 10px; border-radius: 2px;
+    font-family: monospace; letter-spacing: 1px;
+  }
+
+  .cat-badge {
+    display: inline-block;
+    font-size: 0.65rem; text-transform: uppercase;
+    letter-spacing: 1px; padding: 2px 8px;
+    border-radius: 2px; margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .cat-security { background: rgba(232,0,26,0.15); color: var(--red3); }
+  .cat-ai { background: rgba(100,100,255,0.15); color: #9090ff; }
+  .cat-mod { background: rgba(255,165,0,0.15); color: #ffb347; }
+  .cat-fun { background: rgba(0,200,100,0.15); color: #00cc6a; }
+  .cat-util { background: rgba(200,200,200,0.1); color: #aaa; }
+
+  /* HOST */
+  .host-wrap {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .host-section {
+    padding: 80px 56px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  .host-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    letter-spacing: 3px; line-height: 1; margin-bottom: 20px;
+  }
+  .host-title span { color: var(--red2); }
+  .host-desc { color: var(--muted); line-height: 1.8; margin-bottom: 32px; }
+
+  .host-stats { display: flex; gap: 40px; flex-wrap: wrap; }
+  .host-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem; color: var(--red2);
+    text-shadow: 0 0 16px rgba(232,0,26,0.3);
+  }
+  .host-stat-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; }
+
+  .uptime-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 40px;
+  }
+  .uptime-row {
+    display: flex; justify-content: space-between;
+    align-items: center; padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .uptime-row:last-child { border-bottom: none; }
+  .uptime-label { font-size: 0.85rem; color: var(--muted); }
+  .uptime-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 1px; }
+  .green { color: #00cc6a; }
+  .red-val { color: var(--red2); }
+
+  /* CONTACT */
+  .contact-section {
+    position: relative; z-index: 1;
+    padding: 100px 56px;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  .contact-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 60px;
+    position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: center;
+  }
+  .contact-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--red), var(--red3));
+  }
+
+  .contact-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem; letter-spacing: 3px;
+    margin-bottom: 16px; line-height: 1;
+  }
+  .contact-desc { color: var(--muted); line-height: 1.8; font-size: 0.95rem; }
+
+  .contact-right { display: flex; flex-direction: column; gap: 20px; }
+
+  .contact-item {
+    background: rgba(232,0,26,0.05);
+    border: 1px solid rgba(232,0,26,0.15);
+    border-radius: 4px; padding: 24px;
+    transition: all 0.2s;
+  }
+  .contact-item:hover { border-color: rgba(232,0,26,0.35); background: rgba(232,0,26,0.08); }
+
+  .contact-item-label {
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--muted); margin-bottom: 8px;
+  }
+  .contact-item-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; letter-spacing: 2px; color: var(--red3);
+  }
+
+  .topgg-note {
+    margin-top: 20px;
+    color: var(--muted); font-size: 0.85rem;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.02);
+  }
+  .topgg-note span { color: var(--red3); font-weight: 600; }
+
+  /* CTA */
+  .cta {
+    position: relative; z-index: 1;
+    padding: 120px 20px; text-align: center;
+    border-top: 1px solid var(--border);
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 8rem);
+    letter-spacing: 4px; line-height: 0.9; margin-bottom: 32px;
+  }
+  .cta-title span { color: var(--red2); text-shadow: 0 0 40px rgba(232,0,26,0.4); }
+  .cta-desc { color: var(--muted); font-size: 1rem; margin-bottom: 48px; }
+
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 32px 56px;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    color: var(--muted); font-size: 0.8rem;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; letter-spacing: 3px; color: var(--red2);
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(24px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .statsbar { grid-template-columns: repeat(2,1fr); }
+    .pillars { grid-template-columns: 1fr; }
+    .pillar { border-right: none; border-bottom: 1px solid var(--border); }
+    .features { padding: 60px 20px; }
+    .host-section { grid-template-columns: 1fr; padding: 60px 20px; gap: 40px; }
+    .contact-section { padding: 60px 20px; }
+    .contact-card { grid-template-columns: 1fr; padding: 40px 24px; }
+    footer { padding: 24px 20px; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
+
+<nav>
+  <div class="logo">KaySon</div>
+  <ul class="nav-links">
+    <li><a href="#features">Commands</a></li>
+    <li><a href="#hosting">Uptime</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#" class="nav-cta">Add to Discord</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <div class="live-dot"></div>
+    Bot Online — 24/7 Hosted
+  </div>
+  <h1>
+    <span class="name">KaySon</span>
+    <span class="sub">Discord Bot</span>
+  </h1>
+  <p class="hero-desc">The all-in-one Discord bot with 25+ commands handling server security, smart moderation, AI conversations, image generation, and team brainstorming.</p>
+  <div class="uptime-badge">
+    <div class="live-dot"></div>
+    Professionally hosted · 99.9% uptime · Always running
+  </div>
+  <div class="hero-btns">
+    <a href="#" class="btn-red">Add to your server</a>
+    <a href="#features" class="btn-outline">See all commands</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="statsbar">
+  <div class="stat-item">
+    <span class="stat-num">25+</span>
+    <span class="stat-label">Slash Commands</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">24/7</span>
+    <span class="stat-label">Online</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">Free</span>
+    <span class="stat-label">To Add</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">AI</span>
+    <span class="stat-label">Powered</span>
+  </div>
+</div>
+
+<!-- PILLARS -->
+<div class="pillars">
+  <div class="pillar">
+    <span class="pillar-num">01</span>
+    <span class="pillar-icon">🛡️</span>
+    <div class="pillar-title">Server Security</div>
+    <p class="pillar-desc">KaySon watches your server around the clock. Timeout, ban, kick, warn, and lock bad actors instantly with built-in moderation tools that never sleep.</p>
+  </div>
+  <div class="pillar">
+    <span class="pillar-num">02</span>
+    <span class="pillar-icon">🤖</span>
+    <div class="pillar-title">AI Chatbot</div>
+    <p class="pillar-desc">Powered by Claude AI, KaySon holds real conversations, answers questions, generates images on demand, and keeps your server engaged and active 24/7.</p>
+  </div>
+  <div class="pillar">
+    <span class="pillar-num">03</span>
+    <span class="pillar-icon">💡</span>
+    <div class="pillar-title">Brainstorming</div>
+    <p class="pillar-desc">Turn KaySon into your server's idea engine. Vibe check concepts, get AI takes on decisions, run polls, and spark conversations your community cares about.</p>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Full Command List</div>
+  <div class="section-title">25+ Commands. One Bot.</div>
+  <p class="section-sub">Every command you need to run a serious Discord server — moderation, AI, fun, and utilities all in one place.</p>
+
+  <div class="features-grid">
+
+    <!-- SECURITY -->
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">🔇</span>
+      <div class="feat-title">Timeout</div>
+      <p class="feat-desc">Silence disruptive members instantly. Set duration and reason — KaySon enforces it automatically.</p>
+      <span class="feat-cmd">/timeout @user [mins] [reason]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">🔨</span>
+      <div class="feat-title">Ban</div>
+      <p class="feat-desc">Permanently ban members from your server with an optional reason logged for records.</p>
+      <span class="feat-cmd">/ban @user [reason]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">👢</span>
+      <div class="feat-title">Kick</div>
+      <p class="feat-desc">Remove a member from the server without a permanent ban. They can rejoin with an invite.</p>
+      <span class="feat-cmd">/kick @user [reason]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">⚠️</span>
+      <div class="feat-title">Warn</div>
+      <p class="feat-desc">Issue formal warnings to members. Warnings are logged and tracked per user.</p>
+      <span class="feat-cmd">/warn @user [reason]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">📋</span>
+      <div class="feat-title">Warnings List</div>
+      <p class="feat-desc">View all logged warnings for any member. Full history, timestamped and stored.</p>
+      <span class="feat-cmd">/warnings @user</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">🔓</span>
+      <div class="feat-title">Unban</div>
+      <p class="feat-desc">Lift a ban from a user and allow them back into the server. Mods only.</p>
+      <span class="feat-cmd">/unban [userID]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">🔒</span>
+      <div class="feat-title">Lock Channel</div>
+      <p class="feat-desc">Instantly lock a channel so only mods can send messages. Great for emergencies.</p>
+      <span class="feat-cmd">/lock [channel]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">🔑</span>
+      <div class="feat-title">Unlock Channel</div>
+      <p class="feat-desc">Restore normal permissions to a locked channel when the situation is resolved.</p>
+      <span class="feat-cmd">/unlock [channel]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-security">Security</span>
+      <span class="feat-icon">🧹</span>
+      <div class="feat-title">Purge Messages</div>
+      <p class="feat-desc">Bulk delete up to 100 messages in any channel. Clean up spam fast.</p>
+      <span class="feat-cmd">/purge [amount]</span>
+    </div>
+
+    <!-- AI -->
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">💬</span>
+      <div class="feat-title">Chat</div>
+      <p class="feat-desc">Start a direct AI conversation. KaySon remembers your history and responds like a real person.</p>
+      <span class="feat-cmd">/chat [message]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">❓</span>
+      <div class="feat-title">Ask</div>
+      <p class="feat-desc">Get instant AI answers to any question. Facts, opinions, advice — KaySon handles it all.</p>
+      <span class="feat-cmd">/ask [question]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">🎨</span>
+      <div class="feat-title">Image Generation</div>
+      <p class="feat-desc">Describe any image and KaySon generates it using AI. Memes, art, chaos — whatever you need.</p>
+      <span class="feat-cmd">/image [prompt]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">✅</span>
+      <div class="feat-title">Vibe Check</div>
+      <p class="feat-desc">Get an honest AI take on anything — an idea, decision, name, or concept. Real opinion, no filter.</p>
+      <span class="feat-cmd">/vibe [thing]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">📝</span>
+      <div class="feat-title">Summarize</div>
+      <p class="feat-desc">Paste any text and KaySon gives you a clean AI summary. Perfect for long announcements or articles.</p>
+      <span class="feat-cmd">/summarize [text]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">💡</span>
+      <div class="feat-title">Brainstorm</div>
+      <p class="feat-desc">Give KaySon a topic and get a list of AI-generated ideas instantly. Great for server events or projects.</p>
+      <span class="feat-cmd">/brainstorm [topic]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">🔀</span>
+      <div class="feat-title">Translate</div>
+      <p class="feat-desc">Translate any text to any language using AI. Supports all major languages instantly.</p>
+      <span class="feat-cmd">/translate [text] [language]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-ai">AI</span>
+      <span class="feat-icon">🧹</span>
+      <div class="feat-title">Forget</div>
+      <p class="feat-desc">Clear your personal conversation history with KaySon. Fresh start, no residue.</p>
+      <span class="feat-cmd">/forget</span>
+    </div>
+
+    <!-- FUN -->
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-fun">Fun</span>
+      <span class="feat-icon">💀</span>
+      <div class="feat-title">Roast</div>
+      <p class="feat-desc">AI-generated lighthearted roasts. Point it at anyone. All love, no actual harm.</p>
+      <span class="feat-cmd">/roast [name]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-fun">Fun</span>
+      <span class="feat-icon">🎲</span>
+      <div class="feat-title">Roll Dice</div>
+      <p class="feat-desc">Roll any dice — d6, d20, d100. Customizable sides for games and decisions.</p>
+      <span class="feat-cmd">/roll [sides]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-fun">Fun</span>
+      <span class="feat-icon">🎰</span>
+      <div class="feat-title">8ball</div>
+      <p class="feat-desc">Ask the magic 8ball any yes/no question. AI-powered answers with attitude.</p>
+      <span class="feat-cmd">/8ball [question]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-fun">Fun</span>
+      <span class="feat-icon">📊</span>
+      <div class="feat-title">Poll</div>
+      <p class="feat-desc">Create quick polls with up to 4 options. Members react to vote, results shown live.</p>
+      <span class="feat-cmd">/poll [question] [options]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-fun">Fun</span>
+      <span class="feat-icon">🎁</span>
+      <div class="feat-title">Giveaway</div>
+      <p class="feat-desc">Start a giveaway in any channel. Set duration and prize — KaySon picks the winner automatically.</p>
+      <span class="feat-cmd">/giveaway [prize] [duration]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-fun">Fun</span>
+      <span class="feat-icon">🪙</span>
+      <div class="feat-title">Coinflip</div>
+      <p class="feat-desc">Flip a coin to settle any argument instantly. Heads or tails, no cheating.</p>
+      <span class="feat-cmd">/coinflip</span>
+    </div>
+
+    <!-- UTILITY -->
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-util">Utility</span>
+      <span class="feat-icon">👤</span>
+      <div class="feat-title">User Info</div>
+      <p class="feat-desc">Get detailed info on any member — join date, roles, account age, and more.</p>
+      <span class="feat-cmd">/userinfo @user</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-util">Utility</span>
+      <span class="feat-icon">🖥️</span>
+      <div class="feat-title">Server Info</div>
+      <p class="feat-desc">Display full server stats — member count, creation date, boost level, and channels.</p>
+      <span class="feat-cmd">/serverinfo</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-util">Utility</span>
+      <span class="feat-icon">⏰</span>
+      <div class="feat-title">Remind Me</div>
+      <p class="feat-desc">Set a personal reminder. KaySon pings you in the channel when the time is up.</p>
+      <span class="feat-cmd">/remind [time] [message]</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-util">Utility</span>
+      <span class="feat-icon">🏆</span>
+      <div class="feat-title">Leaderboard</div>
+      <p class="feat-desc">Show the top XP earners in your server. Tracks activity and rewards the most active members.</p>
+      <span class="feat-cmd">/leaderboard</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-util">Utility</span>
+      <span class="feat-icon">📈</span>
+      <div class="feat-title">My Level</div>
+      <p class="feat-desc">Check your current XP level and progress in the server leaderboard system.</p>
+      <span class="feat-cmd">/level</span>
+    </div>
+
+    <div class="feat">
+      <div class="feat-accent"></div>
+      <span class="cat-badge cat-util">Utility</span>
+      <span class="feat-icon">🤖</span>
+      <div class="feat-title">Bot Info</div>
+      <p class="feat-desc">Display KaySon's stats — uptime, server count, ping, and version info.</p>
+      <span class="feat-cmd">/botinfo</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOSTING -->
+<section id="hosting">
+  <div class="host-wrap">
+    <div class="host-section">
+      <div>
+        <div class="section-label">Infrastructure</div>
+        <div class="host-title">Professionally<br><span>Hosted.</span><br>Always On.</div>
+        <p class="host-desc">KaySon runs on dedicated cloud infrastructure — not someone's laptop. That means no downtime, no restarts, no waiting. Your server gets a bot that's actually reliable.</p>
+        <div class="host-stats">
+          <div class="host-stat">
+            <div class="host-stat-num">99.9%</div>
+            <div class="host-stat-label">Uptime</div>
+          </div>
+          <div class="host-stat">
+            <div class="host-stat-num">24/7</div>
+            <div class="host-stat-label">Always running</div>
+          </div>
+          <div class="host-stat">
+            <div class="host-stat-num">&lt;1s</div>
+            <div class="host-stat-label">Response time</div>
+          </div>
+        </div>
+      </div>
+      <div class="uptime-card">
+        <div class="uptime-row">
+          <span class="uptime-label">Bot Status</span>
+          <span class="uptime-val green">● ONLINE</span>
+        </div>
+        <div class="uptime-row">
+          <span class="uptime-label">Hosting</span>
+          <span class="uptime-val" style="color:var(--text)">Cloud Server</span>
+        </div>
+        <div class="uptime-row">
+          <span class="uptime-label">Uptime</span>
+          <span class="uptime-val green">99.9%</span>
+        </div>
+        <div class="uptime-row">
+          <span class="uptime-label">AI Engine</span>
+          <span class="uptime-val red-val">Claude AI</span>
+        </div>
+        <div class="uptime-row">
+          <span class="uptime-label">Auto-Restart</span>
+          <span class="uptime-val green">Enabled</span>
+        </div>
+        <div class="uptime-row">
+          <span class="uptime-label">Commands</span>
+          <span class="uptime-val red-val">25+</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-card">
+    <div>
+      <div class="section-label">Get in touch</div>
+      <div class="contact-title">Contact<br>Us</div>
+      <p class="contact-desc">Got questions, issues, feedback, or want KaySon in your server? We respond fast — reach out directly on Discord. Real people, no bots answering support.</p>
+      <div class="topgg-note" style="margin-top:24px">
+        You can also find KaySon listed on <span>Top.gg</span> — the largest Discord bot directory. Search for KaySon and leave us a review to help other servers discover us.
+      </div>
+    </div>
+    <div class="contact-right">
+      <div class="contact-item">
+        <div class="contact-item-label">Discord — Direct Message</div>
+        <div class="contact-item-val">@winx_47</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">Response Time</div>
+        <div class="contact-item-val" style="color:var(--text)">Usually within a few hours</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-label">Support For</div>
+        <div class="contact-item-val" style="color:var(--text); font-size:0.95rem;">Bug reports · Feature requests · Server setup</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-title">
+    Ready to<br><span>upgrade</span><br>your server?
+  </div>
+  <p class="cta-desc">Free to add. 25+ commands. Always online. No setup needed.</p>
+  <a href="#" class="btn-red">Add KaySon to Discord →</a>
+</section>
+
+<footer>
+  <div class="footer-logo">KaySon</div>
+  <div>Security · AI Chat · Moderation · Brainstorming · 25+ Commands</div>
+  <div>Contact: @winx_47 · Also on Top.gg · 2026</div>
+</footer>
+
+</body>
+</html>
